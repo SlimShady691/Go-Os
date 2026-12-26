@@ -1,0 +1,2921 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0" />
+  <meta name="theme-color" content="#0A0D12" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Go Monk OS" />
+  <title>Go Monk OS — План 3.5 мес</title>
+
+  <!-- Inline SVG App Icon & Favicon (100% offline, crisp on iOS Home Screen & Desktop) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230A0D12'/%3E%3Crect x='10' y='10' width='160' height='160' rx='32' fill='%23121720' stroke='%2300ADD8' stroke-width='4'/%3E%3Cpath d='M48 64 L78 90 L48 116' fill='none' stroke='%2300ADD8' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cline x1='92' y1='116' x2='134' y2='116' stroke='%2310B981' stroke-width='12' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230A0D12'/%3E%3Crect x='10' y='10' width='160' height='160' rx='32' fill='%23121720' stroke='%2300ADD8' stroke-width='4'/%3E%3Cpath d='M48 64 L78 90 L48 116' fill='none' stroke='%2300ADD8' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cline x1='92' y1='116' x2='134' y2='116' stroke='%2310B981' stroke-width='12' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & RESET (Matte Obsidian + Grayscale-Safe High Contrast)
+       ========================================================================== */
+    :root {
+      --bg-base: #0A0D12;
+      --bg-card: #121720;
+      --bg-elevated: #1A212D;
+      --bg-hover: #212A39;
+      --border: #263041;
+      --border-strong: #3B4961;
+
+      --text-primary: #F1F5F9;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+
+      --accent-cyan: #00ADD8;
+      --accent-cyan-dim: rgba(0, 173, 216, 0.14);
+      --accent-emerald: #10B981;
+      --accent-emerald-dim: rgba(16, 185, 129, 0.14);
+      --accent-amber: #F59E0B;
+      --accent-amber-dim: rgba(245, 158, 11, 0.14);
+      --accent-red: #EF4444;
+      --accent-red-dim: rgba(239, 68, 68, 0.14);
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-pill: 999px;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: "SF Mono", "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --sidebar-w: 248px;
+      --tabbar-h: 64px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.5;
+      min-height: 100%;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    a {
+      color: var(--accent-cyan);
+      text-decoration: none;
+    }
+    a:hover { text-decoration: underline; }
+
+    /* ==========================================================================
+       APP SHELL LAYOUT (Desktop Sidebar + Mobile Bottom Tab Bar)
+       ========================================================================== */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Desktop Sidebar */
+    .sidebar {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-w);
+      background: var(--bg-card);
+      border-right: 1px solid var(--border);
+      padding: 20px 16px;
+      flex-direction: column;
+      z-index: 40;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 6px 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--accent-cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+      text-align: left;
+    }
+
+    .nav-btn:hover {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+
+    .nav-btn.active {
+      background: var(--accent-cyan-dim);
+      color: var(--text-primary);
+      border-color: var(--accent-cyan);
+      font-weight: 600;
+    }
+
+    .nav-btn svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .sidebar-progress-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+
+    /* Mobile Header */
+    .mobile-header {
+      position: sticky;
+      top: 0;
+      z-index: 35;
+      background: rgba(10, 13, 18, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + var(--safe-top)) 16px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .mobile-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Main Content Area */
+    .main-content {
+      flex: 1;
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 16px calc(var(--tabbar-h) + var(--safe-bottom) + 28px);
+    }
+
+    /* Mobile Bottom Tab Bar */
+    .bottom-tabs {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background: rgba(18, 23, 32, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding-bottom: var(--safe-bottom);
+      height: calc(var(--tabbar-h) + var(--safe-bottom));
+    }
+
+    .tab-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      min-height: 48px;
+      padding: 6px 2px;
+      position: relative;
+    }
+
+    .tab-btn svg {
+      width: 21px;
+      height: 21px;
+    }
+
+    .tab-btn.active {
+      color: var(--accent-cyan);
+      font-weight: 700;
+    }
+
+    .tab-btn.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 22%;
+      right: 22%;
+      height: 2.5px;
+      background: var(--accent-cyan);
+      border-radius: 0 0 4px 4px;
+    }
+
+    @media (min-width: 860px) {
+      .sidebar { display: flex; }
+      .mobile-header { display: none; }
+      .bottom-tabs { display: none; }
+      .main-content {
+        margin-left: var(--sidebar-w);
+        padding: 28px 32px 48px;
+        max-width: calc(100% - var(--sidebar-w));
+      }
+      .main-inner {
+        max-width: 1060px;
+        margin: 0 auto;
+      }
+    }
+
+    /* ==========================================================================
+       TYPOGRAPHY & REUSABLE UI COMPONENTS
+       ========================================================================== */
+    .view-section { display: none; }
+    .view-section.active { display: block; animation: fadeIn 0.16s ease-out; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .page-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .page-sub {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .card-elevated {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .card-title {
+      margin: 0 0 12px;
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mono { font-family: var(--font-mono); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:hover { background: var(--bg-hover); }
+
+    .btn-primary {
+      background: var(--accent-cyan);
+      color: #061017;
+      border-color: var(--accent-cyan);
+    }
+    .btn-primary:hover { background: #19bfe8; border-color: #19bfe8; }
+
+    .btn-emerald {
+      background: var(--accent-emerald-dim);
+      color: var(--accent-emerald);
+      border-color: var(--accent-emerald);
+    }
+    .btn-emerald:hover { background: rgba(16, 185, 129, 0.24); }
+
+    .btn-amber {
+      background: var(--accent-amber-dim);
+      color: var(--accent-amber);
+      border-color: var(--accent-amber);
+    }
+    .btn-amber:hover { background: rgba(245, 158, 11, 0.24); }
+
+    .btn-red {
+      background: var(--accent-red-dim);
+      color: var(--accent-red);
+      border-color: var(--accent-red);
+    }
+    .btn-red:hover { background: rgba(239, 68, 68, 0.24); }
+
+    .btn-sm {
+      min-height: 32px;
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    .btn-icon {
+      padding: 8px;
+      min-width: 38px;
+    }
+
+    /* Badges & Tags (High contrast + border for grayscale legibility) */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--font-mono);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+    .badge-cyan { border-color: var(--accent-cyan); background: var(--accent-cyan-dim); color: var(--accent-cyan); }
+    .badge-emerald { border-color: var(--accent-emerald); background: var(--accent-emerald-dim); color: var(--accent-emerald); }
+    .badge-amber { border-color: var(--accent-amber); background: var(--accent-amber-dim); color: var(--accent-amber); }
+    .badge-red { border-color: var(--accent-red); background: var(--accent-red-dim); color: var(--accent-red); }
+
+    /* Progress Bars */
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent-cyan);
+      border-radius: var(--radius-pill);
+      transition: width 0.25s ease;
+    }
+    .progress-fill.done { background: var(--accent-emerald); }
+
+    /* Grids */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    @media (min-width: 640px) {
+      .grid-2 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 780px) {
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    /* ==========================================================================
+       VIEW 1: DASHBOARD (ОБЗОР)
+       ========================================================================== */
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .stat-val {
+      font-size: 22px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      line-height: 1.15;
+    }
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .hero-next {
+      background: linear-gradient(145deg, #121A26 0%, #101620 100%);
+      border: 1.5px solid var(--accent-cyan);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    .hero-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-cyan);
+      font-family: var(--font-mono);
+      margin-bottom: 10px;
+    }
+
+    .hero-task-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0 0 8px;
+      line-height: 1.35;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .stage-mini-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 640px) {
+      .stage-mini-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 1024px) {
+      .stage-mini-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .stage-mini-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      text-align: left;
+      width: 100%;
+    }
+    .stage-mini-card:hover {
+      border-color: var(--accent-cyan);
+      background: var(--bg-hover);
+    }
+    .stage-mini-card.current {
+      border-color: var(--accent-cyan);
+    }
+
+    .op-bar {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 780px) {
+      .op-bar { grid-template-columns: 1.1fr 1fr 1fr; }
+    }
+
+    .gaming-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+    }
+    .gaming-banner.open {
+      border-color: var(--accent-emerald);
+      background: var(--accent-emerald-dim);
+    }
+    .gaming-banner.locked {
+      border-color: var(--accent-amber);
+      background: var(--accent-amber-dim);
+    }
+
+    /* ==========================================================================
+       VIEW 2: CURRICULUM (ПЛАН)
+       ========================================================================== */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .pill-btn {
+      padding: 7px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 34px;
+    }
+    .pill-btn.active {
+      background: var(--accent-cyan-dim);
+      border-color: var(--accent-cyan);
+      color: var(--text-primary);
+    }
+
+    .search-input {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      font-size: 13.5px;
+      min-height: 36px;
+      min-width: 200px;
+      flex: 0 1 260px;
+    }
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent-cyan);
+    }
+
+    .stage-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+
+    .stage-header {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .stage-header:hover { background: rgba(255,255,255,0.02); }
+
+    .stage-header-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .stage-body {
+      border-top: 1px solid var(--border);
+      padding: 14px 18px 18px;
+      display: none;
+    }
+    .stage-card.open .stage-body { display: block; }
+    .stage-card.open .chevron { transform: rotate(180deg); }
+
+    .chevron {
+      transition: transform 0.2s;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .doc-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .doc-link {
+      font-size: 12px;
+      font-family: var(--font-mono);
+      padding: 4px 9px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--accent-cyan);
+    }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      transition: border-color 0.15s;
+    }
+    .task-item.done {
+      opacity: 0.68;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+    .task-item.done .task-text {
+      text-decoration: line-through;
+      color: var(--text-secondary);
+    }
+
+    .task-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid var(--border-strong);
+      background: var(--bg-base);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .task-item.done .task-check {
+      background: var(--accent-emerald);
+      border-color: var(--accent-emerald);
+      color: #06130E;
+    }
+
+    .task-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .task-text {
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.45;
+      margin-top: 5px;
+    }
+
+    .socratic-box {
+      margin-top: 16px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--bg-base);
+      overflow: hidden;
+    }
+    .socratic-toggle {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent-amber);
+      cursor: pointer;
+    }
+    .socratic-content {
+      display: none;
+      padding: 0 14px 14px;
+      border-top: 1px solid var(--border);
+    }
+    .socratic-box.open .socratic-content { display: block; }
+
+    .socratic-q {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin: 10px 0 6px;
+      padding-left: 16px;
+    }
+    .socratic-q li { margin-bottom: 6px; }
+
+    .textarea {
+      width: 100%;
+      min-height: 84px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 13.5px;
+      resize: vertical;
+      margin-top: 8px;
+    }
+    .textarea:focus {
+      outline: none;
+      border-color: var(--accent-cyan);
+    }
+
+    /* ==========================================================================
+       VIEW 3: FOCUS TIMER (ФОКУС)
+       ========================================================================== */
+    .timer-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 860px) {
+      .timer-layout { grid-template-columns: 1.15fr 0.85fr; align-items: start; }
+    }
+
+    .timer-ring-wrap {
+      position: relative;
+      width: 240px;
+      height: 240px;
+      margin: 18px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .timer-display {
+      position: absolute;
+      text-align: center;
+    }
+
+    .timer-digits {
+      font-family: var(--font-mono);
+      font-size: 46px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    .timer-mode-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 6px;
+      font-family: var(--font-mono);
+    }
+
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .preset-btn {
+      padding: 9px 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+    .preset-btn.active {
+      border-color: var(--accent-cyan);
+      background: var(--accent-cyan-dim);
+      color: var(--text-primary);
+    }
+
+    .select-input {
+      width: 100%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 13.5px;
+      color: var(--text-primary);
+    }
+
+    .break-banner {
+      background: var(--accent-emerald-dim);
+      border: 1px solid var(--accent-emerald);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .bug-entry {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+    .bug-entry-row { margin-top: 4px; color: var(--text-secondary); }
+    .bug-entry-row strong { color: var(--text-primary); }
+
+    /* ==========================================================================
+       VIEW 4: PROTOCOL (ПРОТОКОЛ)
+       ========================================================================== */
+    .rule-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 720px) {
+      .rule-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .rule-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .rule-if {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      margin-bottom: 6px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 560px;
+    }
+    th, td {
+      padding: 11px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-family: var(--font-mono);
+    }
+    tr:last-child td { border-bottom: none; }
+
+    .code-inline {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .code-block {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      overflow-x: auto;
+      white-space: pre;
+      margin: 8px 0;
+      color: #CBD5E1;
+    }
+
+    /* ==========================================================================
+       VIEW 5: METRICS (МЕТРИКИ)
+       ========================================================================== */
+    .audit-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    @media (min-width: 720px) {
+      .audit-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 1080px) {
+      .audit-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .week-audit-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+    .week-audit-card.all-done {
+      border-color: var(--accent-emerald);
+    }
+
+    .audit-check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .audit-check-row input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent-emerald);
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       MODALS & TOASTS
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 6, 10, 0.8);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 16px);
+      transform: translateX(-50%) translateY(20px);
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--accent-cyan);
+      color: var(--text-primary);
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (min-width: 860px) {
+      .toast { bottom: 24px; }
+    }
+
+    /* Toggle Switch */
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+    }
+    .switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-base);
+      border: 1.5px solid var(--border-strong);
+      transition: background 0.2s, border-color 0.2s;
+      flex-shrink: 0;
+    }
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: var(--text-secondary);
+      transition: transform 0.2s, background 0.2s;
+    }
+    .switch.on {
+      background: var(--accent-emerald-dim);
+      border-color: var(--accent-emerald);
+    }
+    .switch.on::after {
+      transform: translateX(20px);
+      background: var(--accent-emerald);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ======================================================================
+         DESKTOP SIDEBAR
+         ====================================================================== -->
+    <aside class="sidebar" aria-label="Навигация">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00ADD8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="4 17 10 11 4 5"></polyline>
+            <line x1="12" y1="19" x2="20" y2="19" stroke="#10B981"></line>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Go Monk OS</div>
+          <div class="brand-sub">26.12.26 → 15.04.27</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" id="desktopNav">
+        <button class="nav-btn active" data-tab="overview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          Обзор
+        </button>
+        <button class="nav-btn" data-tab="plan">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          План (3.5 мес)
+        </button>
+        <button class="nav-btn" data-tab="focus">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+          Фокус
+        </button>
+        <button class="nav-btn" data-tab="protocol">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Протокол
+        </button>
+        <button class="nav-btn" data-tab="metrics">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          Метрики
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-progress-box">
+          <svg width="42" height="42" viewBox="0 0 42 42" style="flex-shrink:0">
+            <circle cx="21" cy="21" r="17" fill="none" stroke="#263041" stroke-width="4"/>
+            <circle id="sidebarRing" cx="21" cy="21" r="17" fill="none" stroke="#00ADD8" stroke-width="4" stroke-linecap="round" stroke-dasharray="106.8" stroke-dashoffset="106.8" transform="rotate(-90 21 21)"/>
+          </svg>
+          <div style="min-width:0">
+            <div class="mono" style="font-weight:700;font-size:14px" id="sidebarPct">0%</div>
+            <div style="font-size:11.5px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="sidebarStage">Этап 0</div>
+          </div>
+        </div>
+        <button class="btn" style="width:100%" onclick="openSyncModal()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          Синхронизация / iOS
+        </button>
+      </div>
+    </aside>
+
+    <!-- ======================================================================
+         MOBILE STICKY HEADER
+         ====================================================================== -->
+    <div style="flex:1;display:flex;flex-direction:column;min-width:0">
+      <header class="mobile-header">
+        <div class="mobile-header-left">
+          <div class="brand-icon" style="width:30px;height:30px">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#00ADD8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="4 17 10 11 4 5"></polyline>
+              <line x1="12" y1="19" x2="20" y2="19" stroke="#10B981"></line>
+            </svg>
+          </div>
+          <div>
+            <div style="font-weight:700;font-size:15px;line-height:1.1">Go Monk OS</div>
+            <div class="mono" style="font-size:11px;color:var(--text-secondary)" id="mobileHeaderSub">0% • Этап 0</div>
+          </div>
+        </div>
+        <button class="btn btn-sm" onclick="openSyncModal()">Синхр. / iOS</button>
+      </header>
+
+      <!-- ====================================================================
+           MAIN CONTENT VIEWS
+           ==================================================================== -->
+      <main class="main-content">
+        <div class="main-inner">
+
+          <!-- ==================== VIEW 1: ОБЗОР ==================== -->
+          <section id="view-overview" class="view-section active">
+            <div class="page-head">
+              <div>
+                <h1 class="page-title">Операционная панель</h1>
+                <p class="page-sub">От промпт-зависимости к самостоятельному Go-бэкенду за 15 недель</p>
+              </div>
+              <span class="badge badge-cyan" id="currentWeekBadge">Неделя 1 / 15</span>
+            </div>
+
+            <!-- Top Status Strip -->
+            <div class="grid-3">
+              <div class="stat-card">
+                <svg width="54" height="54" viewBox="0 0 54 54" style="flex-shrink:0">
+                  <circle cx="27" cy="27" r="22" fill="none" stroke="#263041" stroke-width="5"/>
+                  <circle id="dashRing" cx="27" cy="27" r="22" fill="none" stroke="#00ADD8" stroke-width="5" stroke-linecap="round" stroke-dasharray="138.2" stroke-dashoffset="138.2" transform="rotate(-90 27 27)"/>
+                  <text id="dashRingText" x="27" y="31" text-anchor="middle" fill="#F1F5F9" font-family="monospace" font-size="12" font-weight="700">0%</text>
+                </svg>
+                <div>
+                  <div class="stat-val" id="dashTasksDone">0 / 39</div>
+                  <div class="stat-label" id="dashActiveStage">Этап 0: Среда CachyOS</div>
+                </div>
+              </div>
+
+              <div class="stat-card">
+                <div style="width:44px;height:44px;border-radius:10px;background:var(--bg-elevated);border:1px solid var(--border-strong);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                </div>
+                <div>
+                  <div class="stat-val" id="dashCountdown">— дн.</div>
+                  <div class="stat-label">До дедлайна 15 апр 2027</div>
+                </div>
+              </div>
+
+              <div class="stat-card">
+                <div style="width:44px;height:44px;border-radius:10px;background:var(--bg-elevated);border:1px solid var(--border-strong);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                </div>
+                <div>
+                  <div class="stat-val" id="dashFocusToday">0 мин</div>
+                  <div class="stat-label" id="dashStreak">Блоков: 0 • Серия: 0 дн.</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Hero Card: Smart Next Step -->
+            <div class="hero-next" id="heroNextCard">
+              <!-- Populated dynamically -->
+            </div>
+
+            <!-- Today's Operational Bar -->
+            <div class="card">
+              <div class="card-title">
+                <span>Операционный контроль сегодня</span>
+                <span class="mono" style="font-size:11px;color:var(--text-muted)" id="todayDateLabel"></span>
+              </div>
+              <div class="op-bar">
+                <!-- Autonomy quick counter -->
+                <div class="card-elevated">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                    <span style="font-size:12.5px;font-weight:700">Автономность сегодня</span>
+                    <span class="badge badge-emerald" id="dashAutonomyRatio">Сам: 0 • ИИ: 0</span>
+                  </div>
+                  <div style="display:flex;gap:8px">
+                    <button class="btn btn-emerald btn-sm" style="flex:1" onclick="logAutonomy('self')">+1 Решил сам</button>
+                    <button class="btn btn-red btn-sm" style="flex:1" onclick="logAutonomy('ai')">+1 Спросил ИИ</button>
+                  </div>
+                </div>
+
+                <!-- Minimum 40m toggle -->
+                <div class="card-elevated" style="display:flex;flex-direction:column;justify-content:center">
+                  <div class="switch-row" onclick="toggleMinNorm()">
+                    <div>
+                      <div style="font-size:13px;font-weight:700">Несгораемая норма</div>
+                      <div style="font-size:11.5px;color:var(--text-secondary)">40 мин без ИИ (для дней зачётов)</div>
+                    </div>
+                    <div class="switch" id="minNormSwitch" role="switch" aria-checked="false"></div>
+                  </div>
+                </div>
+
+                <!-- Controlled Gaming Status -->
+                <div id="gamingStatusBanner" class="gaming-banner locked">
+                  <!-- Populated dynamically -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Stage Progress Grid -->
+            <div class="card">
+              <div class="card-title">
+                <span>Карта этапов (нажми для перехода)</span>
+                <span class="mono" style="font-size:11px;color:var(--text-muted)">7 этапов • 39 задач</span>
+              </div>
+              <div class="stage-mini-grid" id="dashStageGrid"></div>
+            </div>
+          </section>
+
+          <!-- ==================== VIEW 2: ПЛАН ==================== -->
+          <section id="view-plan" class="view-section">
+            <div class="page-head">
+              <div>
+                <h1 class="page-title">План освоения Go (3.5 мес)</h1>
+                <p class="page-sub">От пустого файла на CachyOS до самостоятельной защиты всех 3 лаб</p>
+              </div>
+            </div>
+
+            <div class="filter-bar">
+              <div class="filter-pills" id="planFilters">
+                <button class="pill-btn active" data-filter="all">Все</button>
+                <button class="pill-btn" data-filter="todo">В процессе</button>
+                <button class="pill-btn" data-filter="checkpoint">Чекпоинты</button>
+                <button class="pill-btn" data-filter="lab">Лабы ВУЗа</button>
+              </div>
+              <input type="search" id="planSearch" class="search-input" placeholder="Поиск по задачам..." />
+            </div>
+
+            <div id="stagesContainer"></div>
+          </section>
+
+          <!-- ==================== VIEW 3: ФОКУС ==================== -->
+          <section id="view-focus" class="view-section">
+            <div class="page-head">
+              <div>
+                <h1 class="page-title">Блок глубокого фокуса</h1>
+                <p class="page-sub">Ультрадианные циклы 60–90 мин • Без телефона и входящего контента</p>
+              </div>
+              <button class="btn btn-red" onclick="openStuckModal()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                Тупик 15+ мин — Стоп-кадр
+              </button>
+            </div>
+
+            <div class="timer-layout">
+              <!-- Left: Timer Card -->
+              <div class="card">
+                <div style="margin-bottom:14px">
+                  <label for="focusTaskSelect" style="display:block;font-size:12px;color:var(--text-secondary);margin-bottom:6px;font-weight:600">АКТИВНАЯ ЗАДАЧА БЛОКА</label>
+                  <select id="focusTaskSelect" class="select-input"></select>
+                </div>
+
+                <div class="preset-row" id="timerPresets">
+                  <button class="preset-btn active" data-min="90">90 мин<br><span style="font-size:10px;opacity:.75">Глубокий</span></button>
+                  <button class="preset-btn" data-min="60">60 мин<br><span style="font-size:10px;opacity:.75">Стандарт</span></button>
+                  <button class="preset-btn" data-min="40">40 мин<br><span style="font-size:10px;opacity:.75">Норма</span></button>
+                  <button class="preset-btn" data-min="15" data-break="1">15 мин<br><span style="font-size:10px;opacity:.75">Перерыв</span></button>
+                </div>
+
+                <div id="breakBanner" class="break-banner">
+                  <strong>Перерыв без экрана:</strong> вода, пройтись, закрыть глаза. Телефон, новости и игры запрещены — сейчас гиппокамп консолидирует разобранный код.
+                </div>
+
+                <div class="timer-ring-wrap">
+                  <svg width="240" height="240" viewBox="0 0 240 240">
+                    <circle cx="120" cy="120" r="106" fill="none" stroke="#1A212D" stroke-width="10"/>
+                    <circle id="timerProgressCircle" cx="120" cy="120" r="106" fill="none" stroke="#00ADD8" stroke-width="10" stroke-linecap="round" stroke-dasharray="666" stroke-dashoffset="0" transform="rotate(-90 120 120)"/>
+                  </svg>
+                  <div class="timer-display">
+                    <div class="timer-digits" id="timerDigits">90:00</div>
+                    <div class="timer-mode-label" id="timerModeLabel">ГОТОВ К СТАРТУ</div>
+                  </div>
+                </div>
+
+                <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:8px">
+                  <button class="btn btn-primary" id="timerStartBtn" style="min-width:130px" onclick="toggleTimer()">Старт</button>
+                  <button class="btn" onclick="resetTimer()">Сброс</button>
+                  <button class="btn btn-emerald" onclick="completeTimerEarly()">Завершить блок ✓</button>
+                </div>
+              </div>
+
+              <!-- Right: Bug Journal -->
+              <div class="card">
+                <div class="card-title">
+                  <span>Журнал экстернализации (Стоп-кадр)</span>
+                  <span class="mono" style="font-size:11px" id="bugCountLabel">0 записей</span>
+                </div>
+                <p style="font-size:12.5px;color:var(--text-secondary);margin:0 0 12px">
+                  Когда задача не решается 15+ мин, нажми «Стоп-кадр» — перенос проблемы из головы в 3 строки снимает перегрузку рабочей памяти.
+                </p>
+                <div id="bugJournalList"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== VIEW 4: ПРОТОКОЛ ==================== -->
+          <section id="view-protocol" class="view-section">
+            <div class="page-head">
+              <div>
+                <h1 class="page-title">Протокол работы и шпаргалки</h1>
+                <p class="page-sub">Архитектура среды вместо силы воли • ИИ-детокс • Перенос C# → Go</p>
+              </div>
+            </div>
+
+            <!-- AI Detox -->
+            <div class="card">
+              <div class="card-title">
+                <span>1. Протокол ИИ-детокса («Если → То»)</span>
+                <button class="btn btn-sm btn-primary" onclick="copySocraticPrompt()">Скопировать шаблон промпта</button>
+              </div>
+              <div class="rule-grid">
+                <div class="rule-card">
+                  <div class="rule-if">ЕСЛИ компилятор выдал ошибку (0–10 мин)</div>
+                  <div style="font-size:13px;color:var(--text-secondary)">Прочти текст дословно сверху вниз (файл, строка, ожидаемый и фактический типы). Первые 10 минут гуглить и спрашивать ИИ запрещено.</div>
+                </div>
+                <div class="rule-card">
+                  <div class="rule-if">ЕСЛИ забыл сигнатуру или метод пакета</div>
+                  <div style="font-size:13px;color:var(--text-secondary)">Открой терминал: <span class="code-inline">go doc &lt;pkg&gt;.&lt;Symbol&gt;</span> или <span class="code-inline">pkg.go.dev</span>. ИИ для справок запрещён.</div>
+                </div>
+                <div class="rule-card">
+                  <div class="rule-if">ЕСЛИ код не складывается 20 минут подряд</div>
+                  <div style="font-size:13px;color:var(--text-secondary)">Сверни редактор, возьми ручку и бумагу. Нарисуй поток данных и структуры в памяти. Без схемы к клавиатуре не возвращайся.</div>
+                </div>
+                <div class="rule-card">
+                  <div class="rule-if">ЕСЛИ поведение программы неверно</div>
+                  <div style="font-size:13px;color:var(--text-secondary)">Запрещён слепой перебор <span class="code-inline">*</span> / <span class="code-inline">&amp;</span>. Сформулируй гипотезу и проверь её в отладчике <span class="code-inline">dlv</span> или падающем тесте в <span class="code-inline">/tmp</span>.</div>
+                </div>
+                <div class="rule-card" style="grid-column:1 / -1;border-color:var(--accent-red)">
+                  <div class="rule-if" style="color:var(--accent-red)">ЕСЛИ упёрся в стену на 45+ минут (единственный допустимый запрос к ИИ)</div>
+                  <div style="font-size:13px;color:var(--text-secondary)">Строго аудит модели <strong>без генерации кода</strong>: (1) Что строю, (2) Точная ошибка, (3) Мои 2–3 гипотезы и что проверил в <span class="code-inline">dlv</span>, (4) Вопрос: <em>«Где пробел в моём понимании механизма Go и какой раздел stdlib изучить?»</em></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Controlled Gaming -->
+            <div class="card">
+              <div class="card-title">
+                <span>2. Контролируемые игры (без выгорания и вреда фокусу)</span>
+                <span class="badge badge-amber">Ежедневный чек</span>
+              </div>
+              <div id="gamingRulesList" style="display:flex;flex-direction:column;gap:8px"></div>
+            </div>
+
+            <!-- C# to Go Table -->
+            <div class="card">
+              <div class="card-title"><span>3. Быстрый перенос C# → Идиоматичный Go</span></div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Концепция C#</th>
+                      <th>Как в Go</th>
+                      <th>Главная ловушка</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Классы и наследование</td>
+                      <td><span class="code-inline">struct</span>, методы и композиция (embedding)</td>
+                      <td>Встраивание — это делегирование, не полиморфизм: метод встроенной структуры не знает о внешней.</td>
+                    </tr>
+                    <tr>
+                      <td>Исключения <span class="code-inline">try/catch</span></td>
+                      <td>Ошибки — значения (<span class="code-inline">error</span>), последний возврат</td>
+                      <td>Глушить ошибки через <span class="code-inline">_</span>, использовать <span class="code-inline">panic</span> для логики или забывать <span class="code-inline">%w</span> + <span class="code-inline">errors.Is/As</span>.</td>
+                    </tr>
+                    <tr>
+                      <td><span class="code-inline">class</span> vs <span class="code-inline">struct</span></td>
+                      <td>Всё по значению; ссылки через явный <span class="code-inline">*T</span></td>
+                      <td>Путаница value <span class="code-inline">(u User)</span> и pointer <span class="code-inline">(u *User)</span> receiver. Меняешь состояние — используй <span class="code-inline">*T</span> везде.</td>
+                    </tr>
+                    <tr>
+                      <td>Явные интерфейсы</td>
+                      <td>Неявные (1–3 метода на стороне потребителя)</td>
+                      <td>«Typed nil»: интерфейс с типизированным <span class="code-inline">nil</span>-указателем внутри не равен <span class="code-inline">nil</span>.</td>
+                    </tr>
+                    <tr>
+                      <td><span class="code-inline">List&lt;T&gt;</span> и <span class="code-inline">Dictionary</span></td>
+                      <td>Слайсы <span class="code-inline">[]T</span> и мапы <span class="code-inline">map[K]V</span></td>
+                      <td><span class="code-inline">append</span> может перетереть общий массив; запись в <span class="code-inline">nil</span>-мапу вызывает панику; порядок обхода мапы случаен.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- CachyOS Collapsible -->
+            <div class="card">
+              <div class="card-title" style="cursor:pointer;margin-bottom:0" onclick="toggleCachyBox()">
+                <span>4. Памятка CachyOS: безопасное обновление и откат</span>
+                <span class="badge" id="cachyToggleLabel">Развернуть</span>
+              </div>
+              <div id="cachyBoxBody" style="display:none;margin-top:14px">
+                <div style="font-size:13px;color:var(--text-secondary);margin-bottom:8px">
+                  <strong>Правило:</strong> никогда не делай <span class="code-inline">pacman -Sy пакет</span> без полного обновления системы.
+                </div>
+                <div class="code-block">df -h / /boot
+sudo snapper create --description "before-big-update"
+sudo cachyos-rate-mirrors
+sudo pacman -Sy --needed archlinux-keyring cachyos-keyring
+sudo pacman -Su
+sudo reboot
+# После перезагрузки:
+sudo pacman -S --needed go git delve gopls</div>
+                <div style="font-size:12.5px;color:var(--text-secondary);margin-top:8px">
+                  • Ошибка PGP-подписи → <span class="code-inline">sudo pacman-key --populate archlinux cachyos</span><br>
+                  • Ошибка <span class="code-inline">mkinitcpio</span> → не перезагружайся, освободи <span class="code-inline">/boot</span> и выполни <span class="code-inline">sudo mkinitcpio -P</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== VIEW 5: МЕТРИКИ ==================== -->
+          <section id="view-metrics" class="view-section">
+            <div class="page-head">
+              <div>
+                <h1 class="page-title">Метрики автономности и аудиты</h1>
+                <p class="page-sub">Объективная проверка, что ты реально думаешь сам, а не просто сидишь у монитора</p>
+              </div>
+            </div>
+
+            <!-- Autonomy KPI & Chart -->
+            <div class="grid-2">
+              <div class="card" style="margin-bottom:0">
+                <div class="card-title">
+                  <span>Индекс автономности</span>
+                  <button class="btn btn-sm" onclick="undoLastAutonomy()">Отменить</button>
+                </div>
+                <div style="display:flex;align-items:baseline;gap:12px;margin-bottom:10px">
+                  <div class="mono" style="font-size:36px;font-weight:700;color:var(--accent-emerald)" id="metricsAutonomyPct">—%</div>
+                  <div style="font-size:13px;color:var(--text-secondary)" id="metricsAutonomyTotals">Всего: 0 сам / 0 ИИ</div>
+                </div>
+                <div style="display:flex;gap:8px;margin-bottom:12px">
+                  <button class="btn btn-emerald" style="flex:1" onclick="logAutonomy('self')">+1 Самостоятельно</button>
+                  <button class="btn btn-red" style="flex:1" onclick="logAutonomy('ai')">+1 ИИ-аудит</button>
+                </div>
+                <div style="font-size:12px;color:var(--text-secondary)">
+                  Цель с 3-й недели: <strong>0 обращений к ИИ</strong> по синтаксису и базовой логике.
+                </div>
+              </div>
+
+              <div class="card" style="margin-bottom:0">
+                <div class="card-title"><span>Динамика за 7 дней (Сам vs ИИ)</span></div>
+                <div id="autonomyChartWrap" style="width:100%;height:140px"></div>
+              </div>
+            </div>
+
+            <!-- Focus Summary -->
+            <div class="grid-3">
+              <div class="stat-card">
+                <div>
+                  <div class="stat-val" id="metricsTotalHours">0.0 ч</div>
+                  <div class="stat-label">Всего чистого фокуса</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div>
+                  <div class="stat-val" id="metricsTotalBlocks">0</div>
+                  <div class="stat-label">Завершённых блоков</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div>
+                  <div class="stat-val" id="metricsStreakVal">0 дн.</div>
+                  <div class="stat-label">Текущая серия</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Weekly Audits (Weeks 1-15) -->
+            <div class="card">
+              <div class="card-title">
+                <span>Журнал еженедельных проверок (Недели 1–15)</span>
+                <span class="mono" style="font-size:11px" id="auditsSummaryLabel">0 / 45</span>
+              </div>
+              <div class="audit-grid" id="weeklyAuditsGrid"></div>
+            </div>
+
+            <!-- Recent Focus Log -->
+            <div class="card">
+              <div class="card-title"><span>Последние сессии фокуса</span></div>
+              <div id="focusHistoryList"></div>
+            </div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+
+    <!-- ======================================================================
+         MOBILE BOTTOM TAB BAR
+         ====================================================================== -->
+    <nav class="bottom-tabs" id="mobileNav" aria-label="Нижняя навигация">
+      <button class="tab-btn active" data-tab="overview">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        Обзор
+      </button>
+      <button class="tab-btn" data-tab="plan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        План
+      </button>
+      <button class="tab-btn" data-tab="focus">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+        Фокус
+      </button>
+      <button class="tab-btn" data-tab="protocol">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Протокол
+      </button>
+      <button class="tab-btn" data-tab="metrics">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Метрики
+      </button>
+    </nav>
+  </div>
+
+  <!-- ========================================================================
+       MODAL: SYNC & iOS HOME SCREEN GUIDE
+       ======================================================================== -->
+  <div class="modal-backdrop" id="syncModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
+      <div class="modal-head">
+        <h2 class="modal-title" id="syncModalTitle">Синхронизация ПК ↔ iPhone и установка iOS</h2>
+        <button class="btn btn-sm" onclick="closeModal('syncModal')">✕</button>
+      </div>
+
+      <div style="margin-bottom:16px">
+        <div style="font-size:13px;font-weight:700;margin-bottom:6px">1. Быстрый перенос прогресса (Код синхронизации)</div>
+        <p style="font-size:12.5px;color:var(--text-secondary);margin:0 0 8px">
+          Скопируй код на ПК, отправь себе в «Избранное» и вставь на iPhone (или наоборот).
+        </p>
+        <div style="display:flex;gap:8px;margin-bottom:8px">
+          <button class="btn btn-primary btn-sm" style="flex:1" onclick="copySyncCode()">Скопировать мой код</button>
+          <button class="btn btn-sm" onclick="exportJsonFile()">Экспорт .json</button>
+          <label class="btn btn-sm" style="cursor:pointer">
+            Импорт .json
+            <input type="file" accept=".json" style="display:none" onchange="importJsonFile(event)" />
+          </label>
+        </div>
+        <textarea id="syncCodeInput" class="textarea mono" style="min-height:66px;font-size:11.5px" placeholder="Вставь сюда код синхронизации с другого устройства..."></textarea>
+        <button class="btn btn-emerald btn-sm" style="width:100%;margin-top:8px" onclick="applySyncCode()">Применить код синхронизации</button>
+      </div>
+
+      <div class="card-elevated" style="margin-bottom:16px">
+        <div style="font-size:13px;font-weight:700;margin-bottom:6px;color:var(--accent-cyan)">2. Как установить на рабочий стол iPhone (бесплатно)</div>
+        <ol style="margin:0;padding-left:18px;font-size:12.5px;color:var(--text-secondary);line-height:1.55">
+          <li>Создай публичный репозиторий на GitHub (например, <span class="code-inline">go-monk-os</span>) и загрузи этот файл как <span class="code-inline">index.html</span>.</li>
+          <li>В настройках репозитория включи <strong>Settings → Pages → Deploy from branch (main)</strong>. Через минуту появится ссылка вида <span class="code-inline">https://user.github.io/go-monk-os/</span>.</li>
+          <li>Открой её в <strong>Safari на iPhone</strong> → нажми кнопку <strong>«Поделиться»</strong> → <strong>«На экран «Домой»»</strong>. Приложение откроется на весь экран как нативное.</li>
+        </ol>
+      </div>
+
+      <div style="border-top:1px solid var(--border);padding-top:12px;display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <span style="font-size:12px;color:var(--text-muted)">Сброс всех отметок и таймера</span>
+        <button class="btn btn-red btn-sm" onclick="openResetConfirm()">Сбросить прогресс</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL: RESET CONFIRMATION (No native confirm())
+       ======================================================================== -->
+  <div class="modal-backdrop" id="resetConfirmModal">
+    <div class="modal" style="max-width:400px" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h2 class="modal-title" style="color:var(--accent-red)">Подтверждение сброса</h2>
+        <button class="btn btn-sm" onclick="closeModal('resetConfirmModal')">✕</button>
+      </div>
+      <p style="font-size:13.5px;color:var(--text-secondary);margin:0 0 16px">
+        Все выполненные задачи, журнал фокуса, заметки и счётчик автономности на этом устройстве будут удалены. Продолжить?
+      </p>
+      <div style="display:flex;gap:10px;justify-content:flex-end">
+        <button class="btn btn-sm" onclick="closeModal('resetConfirmModal')">Отмена</button>
+        <button class="btn btn-red btn-sm" onclick="confirmResetAll()">Да, сбросить всё</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL: STUCK 15+ MIN COGNITIVE RESET (СТОП-КАДР)
+       ======================================================================== -->
+  <div class="modal-backdrop" id="stuckModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="stuckModalTitle">
+      <div class="modal-head">
+        <h2 class="modal-title" id="stuckModalTitle" style="color:var(--accent-red)">Стоп-кадр: тупик 15+ минут</h2>
+        <button class="btn btn-sm" onclick="closeStuckModal()">✕</button>
+      </div>
+
+      <!-- Step 1: 60s Stillness -->
+      <div class="card-elevated" style="margin-bottom:14px;text-align:center">
+        <div class="mono" style="font-size:11px;color:var(--accent-amber);font-weight:700">ШАГ 1 • СНЯТЬ ПИК НОРАДРЕНАЛИНА</div>
+        <p style="font-size:13px;color:var(--text-secondary);margin:6px 0 10px">
+          Убери руки с клавиатуры. Не переключай окна и не хватай телефон. Смотри в стену 60 секунд.
+        </p>
+        <div class="mono" style="font-size:32px;font-weight:700;margin-bottom:8px" id="stillnessDigits">01:00</div>
+        <button class="btn btn-amber btn-sm" id="stillnessBtn" onclick="toggleStillness()">Запустить 60 сек</button>
+      </div>
+
+      <!-- Step 2: Externalization -->
+      <div class="card-elevated" style="margin-bottom:14px">
+        <div class="mono" style="font-size:11px;color:var(--accent-cyan);font-weight:700;margin-bottom:8px">ШАГ 2 • ЭКСТЕРНАЛИЗАЦИЯ (РАЗГРУЗИТЬ ПАМЯТЬ)</div>
+        <input id="bugExpected" class="search-input" style="width:100%;margin-bottom:8px" placeholder="1. Ожидаю X (что должно произойти)..." />
+        <input id="bugActual" class="search-input" style="width:100%;margin-bottom:8px" placeholder="2. Получаю Y (точная ошибка / поведение)..." />
+        <input id="bugChecked" class="search-input" style="width:100%;margin-bottom:8px" placeholder="3. Уже проверил Z (доки, dlv, гипотезы)..." />
+        <button class="btn btn-primary btn-sm" style="width:100%" onclick="saveBugEntry()">Сохранить в журнал тупиков</button>
+      </div>
+
+      <!-- Step 3: Atomic Step -->
+      <div class="card-elevated">
+        <div class="mono" style="font-size:11px;color:var(--accent-emerald);font-weight:700;margin-bottom:6px">ШАГ 3 • АТОМАРНЫЙ ШАГ</div>
+        <label class="audit-check-row"><input type="checkbox" /> Проверил сигнатуру через <span class="code-inline">go doc</span></label>
+        <label class="audit-check-row"><input type="checkbox" /> Поставил breakpoint в <span class="code-inline">dlv</span> на спорной строке</label>
+        <label class="audit-check-row"><input type="checkbox" /> Вынес проблему в 15-строчный тест в <span class="code-inline">/tmp</span></label>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL: SESSION FINISHED PROMPT
+       ======================================================================== -->
+  <div class="modal-backdrop" id="sessionDoneModal">
+    <div class="modal" style="max-width:440px" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h2 class="modal-title" style="color:var(--accent-emerald)">Блок фокуса завершён</h2>
+        <button class="btn btn-sm" onclick="closeModal('sessionDoneModal')">✕</button>
+      </div>
+      <p style="font-size:13.5px;color:var(--text-secondary);margin:0 0 14px" id="sessionDoneText"></p>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button class="btn btn-emerald" onclick="finishSessionAction('self')">+1 Решил сам и перейти к перерыву 15 мин</button>
+        <button class="btn btn-amber" onclick="finishSessionAction('done')">Отметить задачу выполненной ✓</button>
+        <button class="btn" onclick="closeModal('sessionDoneModal')">Просто закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- ========================================================================
+       APPLICATION LOGIC (Vanilla JS, Zero Dependencies, Offline-First)
+       ======================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'go_monk_os_v1';
+      const DEADLINE_ISO = '2027-04-15';
+      const START_ISO = '2026-12-26';
+
+      /* ======================================================================
+         CURRICULUM DATA: 7 STAGES, 39 CONCRETE TASKS
+         ====================================================================== */
+      const CURRICULUM = [
+        {
+          id: 's0',
+          num: 0,
+          title: 'Этап 0: Среда CachyOS и Старт в Go',
+          dates: '26–31 дек 2026 • Зачёты 26–28 дек (норма 40 мин/день)',
+          goal: 'Поднять чистую рабочую среду без ИИ-плагинов и перенести базу C# на базовые механизмы Go.',
+          docs: [
+            { label: 'go.dev/tour', url: 'https://go.dev/tour/' },
+            { label: 'Effective Go', url: 'https://go.dev/doc/effective_go' },
+            { label: 'Slices Intro', url: 'https://go.dev/blog/slices-intro' }
+          ],
+          socratic: [
+            'Если метод Inc() объявлен с value receiver (func (c Counter) Inc()), что произойдёт с c.Value после вызова и почему?',
+            'Почему передача слайса []int в функцию позволяет менять его элементы, но не всегда показывает новые элементы после append?',
+            'Что случится при сериализации структуры в JSON, если её поля начинаются с маленькой буквы?'
+          ],
+          tasks: [
+            { id: 't0_1', tag: 'Среда', text: 'Обновить CachyOS безопасно (df -h, snapper, archlinux.org/news, cachyos-rate-mirrors, keyring, pacman -Su, перезагрузка).' },
+            { id: 't0_2', tag: 'Среда', text: 'Установить go, git, delve, gopls; создать отдельного пользователя go-dev без ИИ-плагинов и настроить /etc/hosts.' },
+            { id: 't0_3', tag: 'Ядро Go', text: 'Пройти A Tour of Go до Concurrency (фокус: указатели, структуры, слайсы, мапы, методы, интерфейсы, ошибки).' },
+            { id: 't0_4', tag: 'Практика', text: 'Эксперименты в /tmp со слайсами (len/cap, перетирание базового массива при append) и пошаговая проверка адресов в dlv.' },
+            { id: 't0_5', tag: 'Ядро Go', text: 'Структуры, value vs pointer receiver, композиция (embedding), идиоматичные ошибки (%w, errors.Is, errors.As).' },
+            { id: 't0_6', tag: 'Ядро Go', text: 'Неявные интерфейсы (io.Reader, io.Writer, fmt.Stringer) и табличные юнит-тесты (testing).' },
+            { id: 't0_7', tag: 'Чекпоинт', text: 'Из пустого файла написать CLI-трекер задач/расходов с JSON-хранилищем, интерфейсом репозитория и мок-тестами (+ Тест пустого файла 40 мин).' }
+          ]
+        },
+        {
+          id: 's1',
+          num: 1,
+          title: 'Этап 1: Ядро Go, Память и Стандартная Библиотека',
+          dates: '1–17 янв 2027 • Недели 2–3',
+          goal: 'Научиться работать с потоками I/O, понимать память Go и читать исходники stdlib без подсказок.',
+          docs: [
+            { label: 'pkg.go.dev/io', url: 'https://pkg.go.dev/io' },
+            { label: 'pkg.go.dev/bufio', url: 'https://pkg.go.dev/bufio' },
+            { label: 'pkg.go.dev/errors', url: 'https://pkg.go.dev/errors' }
+          ],
+          socratic: [
+            'Почему проверка ошибки у defer f.Close() критична при записи в файл, а не только при чтении?',
+            'Как возникает «typed nil» в интерфейсе и почему if err != nil может сработать, даже если внутри nil-указатель?',
+            'Чем чтение через bufio.Scanner принципиально отличается от os.ReadFile на файле весом 4 ГБ?'
+          ],
+          tasks: [
+            { id: 't1_1', tag: 'Ядро Go', text: 'Потоковый ввод-вывод: os, io, bufio.Scanner, flag, правильный defer и проверка ошибок Close().' },
+            { id: 't1_2', tag: 'Ядро Go', text: 'Память и ловушки типов: передача по значению, slice header, устройство map (случайный порядок, паника nil-мапы), typed nil в интерфейсах.' },
+            { id: 't1_3', tag: 'Исходники', text: 'Прочитать исходники stdlib (strings, io, bufio) + холодная трассировка незнакомой функции на бумаге (80%+ точности).' },
+            { id: 't1_4', tag: 'Практика', text: 'Освоить базовый цикл отладки в dlv (breakpoints, print, stack) и статический анализ go vet ./...' },
+            { id: 't1_5', tag: 'Чекпоинт', text: 'Из пустого файла написать консольный анализатор текстовых логов (потоковое чтение из файла/stdin без загрузки в RAM, флаги фильтрации и частот, коды выхода ОС, табличные тесты).' }
+          ]
+        },
+        {
+          id: 's2',
+          num: 2,
+          title: 'Этап 2: Чистый net/http, JSON, context и HTTP-семантика',
+          dates: '18 янв – 7 фев 2027 • Недели 4–6',
+          goal: 'Понять механику HTTP-сервера и слоистой архитектуры до подключения фреймворков.',
+          docs: [
+            { label: 'MDN HTTP', url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP' },
+            { label: 'pkg.go.dev/net/http', url: 'https://pkg.go.dev/net/http' },
+            { label: 'pkg.go.dev/context', url: 'https://pkg.go.dev/context' }
+          ],
+          socratic: [
+            'Какие HTTP-методы идемпотентны и в чём семантическая разница между PUT и PATCH?',
+            'Почему нельзя использовать http.ListenAndServe без явных таймаутов http.Server в продакшене?',
+            'Как context.Context передаёт сигнал отмены, если клиент оборвал соединение посреди долгого запроса?'
+          ],
+          tasks: [
+            { id: 't2_1', tag: 'Теория', text: 'Изучить HTTP по MDN: методы, идемпотентность (PUT vs PATCH), статус-коды (200/201/204/400/404/409/500), заголовки, HTTPS.' },
+            { id: 't2_2', tag: 'Ядро Go', text: 'Механика net/http: Handler, HandlerFunc, ServeMux (паттерны Go 1.22+), таймауты http.Server.' },
+            { id: 't2_3', tag: 'Ядро Go', text: 'encoding/json: теги, неэкспортируемые поля, потоковый Decoder, валидация и единый формат 400-ошибок с привязкой к полям.' },
+            { id: 't2_4', tag: 'Ядро Go', text: 'context.Context: отмена запросов, таймауты и проброс контекста по слоям.' },
+            { id: 't2_5', tag: 'Практика', text: 'Слоистая архитектура (cmd/, internal/handler, internal/service, internal/storage) + тестирование через net/http/httptest.' },
+            { id: 't2_6', tag: 'Чекпоинт', text: 'Из пустого файла: REST API с in-memory хранилищем на чистом net/http, middleware (логирование, recover, таймаут) и тестами httptest.' }
+          ]
+        },
+        {
+          id: 's3',
+          num: 3,
+          title: 'Этап 3: Мост к курсу — Docker, Postgres, Gin/GORM и Лабы 1–2',
+          dates: '8–28 фев 2027 • Недели 7–9',
+          goal: 'Связать чистый Go и SQL с инструментами методички и уверенно закрыть Лабы №1 и №2.',
+          docs: [
+            { label: 'Docker Docs', url: 'https://docs.docker.com/' },
+            { label: 'Gin Docs', url: 'https://gin-gonic.com/docs/' },
+            { label: 'GORM Docs', url: 'https://gorm.io/docs/' },
+            { label: 'swaggo/swag', url: 'https://github.com/swaggo/swag' }
+          ],
+          socratic: [
+            'Что произойдёт при curl localhost:4200 с хоста, если сервер внутри Docker слушает 127.0.0.1:4200 вместо :4200?',
+            'Зачем нужен healthcheck в docker-compose.yml и почему depends_on без condition: service_healthy не гарантирует готовность Postgres?',
+            'Почему документация Swagger должна возвращать 404 в production-окружении?'
+          ],
+          tasks: [
+            { id: 't3_1', tag: 'Среда', text: 'Docker & Compose: образы vs контейнеры, 0.0.0.0 vs 127.0.0.1, multi-stage Dockerfile (без root), healthcheck и .env.' },
+            { id: 't3_2', tag: 'ВУЗ / Лаба', text: 'Лаба №1: GET /info (days_before_new_year с чистой тестируемой функцией, учётом TZ и краевых дат 31 дек / 1 янв / високосный год) + Docker + README + 9 контрольных вопросов.' },
+            { id: 't3_3', tag: 'Практика', text: 'PostgreSQL 16 + чистый SQL и database/sql (pgx): пул соединений, параметризованные запросы, JOIN, транзакции (BeginTx/Commit/Rollback), индексы.' },
+            { id: 't3_4', tag: 'Практика', text: 'Миграции через golang-migrate (разворачивание схемы БД с нуля, без ручных таблиц и AutoMigrate).' },
+            { id: 't3_5', tag: 'Ядро Go', text: 'Неделя-мост: Gin (поверх net/http), GORM (Soft Delete, пагинация page/limit + meta), валидация DTO по полям, swaggo/swag (Code-First OpenAPI, 404 в production).' },
+            { id: 't3_6', tag: 'Исходники', text: 'Чтение многопакетного кода: пройти через gopls и dlv полный путь одного HTTP-запроса внутри исходников Gin.' },
+            { id: 't3_7', tag: 'ВУЗ / Лаба', text: 'Лаба №2: Полный RESTful API (6 эндпоинтов, Soft Delete, пагинация с meta, миграции, Swagger только в dev, 400 по полям, docker-compose up --build) + 14 контрольных вопросов.' }
+          ]
+        },
+        {
+          id: 's4',
+          num: 4,
+          title: 'Этап 4: Конкурентность и Безопасность Данных',
+          dates: '1–21 мар 2027 • Недели 10–12',
+          goal: 'Освоить главную силу Go — горутины, каналы, примитивы sync и отсутствие гонок данных.',
+          docs: [
+            { label: 'pkg.go.dev/sync', url: 'https://pkg.go.dev/sync' },
+            { label: 'Race Detector', url: 'https://go.dev/doc/articles/race_detector' }
+          ],
+          socratic: [
+            'Кто должен закрывать канал (отправитель или получатель) и что случится при записи в закрытый канал?',
+            'Когда стоит выбрать sync.Mutex, а когда каналы?',
+            'Как возникает утечка горутины при отмене context, если отправка идёт в небуферизованный канал без select?'
+          ],
+          tasks: [
+            { id: 't4_1', tag: 'Ядро Go', text: 'Горутины, буферизованные и небуферизованные каналы, владение/закрытие каналов, select.' },
+            { id: 't4_2', tag: 'Ядро Go', text: 'Примитивы sync: Mutex, RWMutex, WaitGroup, Once и errgroup.' },
+            { id: 't4_3', tag: 'Практика', text: 'Детектор гонок (go test -race ./...), поиск и устранение утечек горутин.' },
+            { id: 't4_4', tag: 'Практика', text: 'Graceful shutdown HTTP-сервера по сигналам ОС (os/signal, SIGINT/SIGTERM).' },
+            { id: 't4_5', tag: 'Чекпоинт', text: 'Из пустого файла: конкурентный URL health-checker / Worker Pool (N воркеров, общий и поштучный таймаут context, graceful shutdown, 0 гонок под -race).' }
+          ]
+        },
+        {
+          id: 's5',
+          num: 5,
+          title: 'Этап 5: Веб-безопасность и Лаба №3 — Cookies, JWT, OAuth2',
+          dates: '22 мар – 4 апр 2027 • Недели 13–14',
+          goal: 'Разобраться в аутентификации и авторизации без дыр в безопасности и закрыть Лабу №3.',
+          docs: [
+            { label: 'OWASP API Top 10', url: 'https://owasp.org/API-Security/' },
+            { label: 'MDN Cookies', url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Cookies' }
+          ],
+          socratic: [
+            'От каких конкретно атак защищают флаги Cookie: HttpOnly, Secure и SameSite?',
+            'Почему нельзя просто отозвать выданный Access JWT без дополнительного состояния на сервере и зачем нужна пара Access + Refresh?',
+            'Какую роль играет параметр state в потоке OAuth2 Authorization Code?'
+          ],
+          tasks: [
+            { id: 't5_1', tag: 'Практика', text: 'Безопасное хэширование паролей (bcrypt/argon2), защита от утечки полей в DTO.' },
+            { id: 't5_2', tag: 'Теория', text: 'Механика Cookies (HttpOnly, Secure, SameSite), сессии, защита от CSRF и XSS.' },
+            { id: 't5_3', tag: 'Практика', text: 'JWT: структура, подпись, Access + Refresh токены, ротация и auth middleware.' },
+            { id: 't5_4', tag: 'Теория', text: 'OAuth2 Authorization Code Flow: нарисовать полную схему обмена (state, code, токен) на бумаге до написания кода.' },
+            { id: 't5_5', tag: 'ВУЗ / Лаба', text: 'Лаба №3: Внедрить авторизацию и аутентификацию (JWT, OAuth2, Cookies) в проект Лабы №2 и разобрать OWASP API риски.' }
+          ]
+        },
+        {
+          id: 's6',
+          num: 6,
+          title: 'Этап 6: Инженерная Культура и Финальная Защита',
+          dates: '5–15 апр 2027 • Неделя 15',
+          goal: 'Довести код до продакшн-чистоты и пройти финальную проверку автономности.',
+          docs: [
+            { label: 'pkg.go.dev/log/slog', url: 'https://pkg.go.dev/log/slog' },
+            { label: 'pprof', url: 'https://pkg.go.dev/net/http/pprof' }
+          ],
+          socratic: [
+            'Как поведёт себя твой сервис, если PostgreSQL перезапустится на 10 секунд во время активного трафика?',
+            'Можешь ли ты объяснить на защите выбор каждого индекса в БД и каждую строку своего Dockerfile?'
+          ],
+          tasks: [
+            { id: 't6_1', tag: 'Практика', text: 'Структурированное логирование (log/slog) и чистая конфигурация через переменные окружения.' },
+            { id: 't6_2', tag: 'Практика', text: 'Базовое профилирование (net/http/pprof) и статический анализ golangci-lint.' },
+            { id: 't6_3', tag: 'Исходники', text: 'Полное саморевью проекта по git diff (поиск nil-паник, утечек ресурсов/горутин, проверка отказа БД).' },
+            { id: 't6_4', tag: 'Чекпоинт', text: 'Финальный «Тест пустого файла» (сборка мини-сервиса с нуля без интернета за 60 мин) и репетиция устной защиты каждой строки.' }
+          ]
+        }
+      ];
+
+      const GAMING_RULES = [
+        { id: 'g1', text: 'Нет игр до завершения 1-го рабочего блока по Go (мозг получает сложную задачу на чистый дофаминовый фон).' },
+        { id: 'g2', text: 'Нет телефона в 15-минутных перерывах между блоками (идёт консолидация памяти).' },
+        { id: 'g3', text: 'Во время рабочего блока телефон физически лежит в другой комнате / вне зоны вытянутой руки.' },
+        { id: 'g4', text: 'После закрытия дневной нормы — легальное окно отдыха 45–60 минут без чувства вины.' }
+      ];
+
+      /* ======================================================================
+         STATE MANAGEMENT
+         ====================================================================== */
+      function getTodayKey() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function defaultState() {
+        return {
+          version: 1,
+          completedTasks: {},      // { taskId: true }
+          socraticNotes: {},       // { stageId: "..." }
+          daily: {},               // { "YYYY-MM-DD": { focusMin: 0, blocks: 0, minNorm: false, self: 0, ai: 0, gamingChecks: {} } }
+          autonomyLog: [],         // [{ date, type: 'self'|'ai' }]
+          focusSessions: [],       // [{ date, time, min, taskTitle }]
+          bugJournal: [],          // [{ id, date, expected, actual, checked }]
+          weeklyAudits: {},        // { "w1": { blank: bool, trace: bool, diff: bool } }
+          selectedTaskId: null
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          return Object.assign(defaultState(), parsed);
+        } catch (e) {
+          return defaultState();
+        }
+      }
+
+      let state = loadState();
+      let currentTab = 'overview';
+      let planFilter = 'all';
+      let planSearchQuery = '';
+      let openStageIds = {};
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          showToast('Ошибка сохранения в память браузера');
+        }
+      }
+
+      function ensureDay(dayKey) {
+        if (!state.daily[dayKey]) {
+          state.daily[dayKey] = { focusMin: 0, blocks: 0, minNorm: false, self: 0, ai: 0, gamingChecks: {} };
+        }
+        return state.daily[dayKey];
+      }
+
+      /* ======================================================================
+         HELPERS & COMPUTED METRICS
+         ====================================================================== */
+      function getAllTasks() {
+        const list = [];
+        CURRICULUM.forEach(s => {
+          s.tasks.forEach(t => list.push({ ...t, stageId: s.id, stageTitle: s.title, stageDates: s.dates, stageNum: s.num, stageDocs: s.docs }));
+        });
+        return list;
+      }
+
+      function getNextTask() {
+        const all = getAllTasks();
+        return all.find(t => !state.completedTasks[t.id]) || null;
+      }
+
+      function getActiveStage() {
+        const next = getNextTask();
+        if (next) return CURRICULUM.find(s => s.id === next.stageId);
+        return CURRICULUM[CURRICULUM.length - 1];
+      }
+
+      function computeStreak() {
+        let streak = 0;
+        const d = new Date();
+        for (let i = 0; i < 365; i++) {
+          const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          const rec = state.daily[key];
+          const active = rec && (rec.blocks > 0 || rec.minNorm);
+          if (active) {
+            streak++;
+          } else if (i > 0) {
+            break;
+          }
+          d.setDate(d.getDate() - 1);
+        }
+        return streak;
+      }
+
+      function computeDaysToDeadline() {
+        const now = new Date();
+        const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const target = new Date(2027, 3, 15); // Apr 15, 2027
+        const diff = Math.ceil((target - todayMidnight) / (1000 * 60 * 60 * 24));
+        return Math.max(0, diff);
+      }
+
+      function computeCurrentWeek() {
+        const now = new Date();
+        const start = new Date(2026, 11, 26); // Dec 26, 2026
+        const diffDays = Math.floor((now - start) / (1000 * 60 * 60 * 24));
+        if (diffDays < 0) return 1;
+        return Math.min(15, Math.max(1, Math.floor(diffDays / 7) + 1));
+      }
+
+      function tagClass(tag) {
+        if (tag === 'Чекпоинт') return 'badge-amber';
+        if (tag === 'ВУЗ / Лаба') return 'badge-cyan';
+        if (tag === 'Исходники') return 'badge-emerald';
+        return '';
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      /* ======================================================================
+         TOAST & CLIPBOARD
+         ====================================================================== */
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      function copyText(text, successMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, 999999);
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch (e) { ok = false; }
+        document.body.removeChild(ta);
+        if (ok) {
+          showToast(successMsg || 'Скопировано в буфер');
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(successMsg || 'Скопировано')).catch(() => showToast('Не удалось скопировать'));
+        } else {
+          showToast('Выдели и скопируй вручную');
+        }
+      }
+
+      /* ======================================================================
+         NAVIGATION
+         ====================================================================== */
+      function switchTab(tab) {
+        currentTab = tab;
+        document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+        const target = document.getElementById('view-' + tab);
+        if (target) target.classList.add('active');
+
+        document.querySelectorAll('[data-tab]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === tab);
+        });
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        renderAll();
+      }
+
+      document.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      /* ======================================================================
+         RENDER: OVERVIEW (ОБЗОР)
+         ====================================================================== */
+      function renderOverview() {
+        const all = getAllTasks();
+        const doneCount = all.filter(t => state.completedTasks[t.id]).length;
+        const pct = Math.round((doneCount / all.length) * 100);
+        const activeStage = getActiveStage();
+        const todayKey = getTodayKey();
+        const today = ensureDay(todayKey);
+        const streak = computeStreak();
+
+        // Sidebar & Mobile Header sync
+        const sbRing = document.getElementById('sidebarRing');
+        sbRing.style.strokeDashoffset = 106.8 - (106.8 * pct) / 100;
+        document.getElementById('sidebarPct').textContent = pct + '%';
+        document.getElementById('sidebarStage').textContent = 'Этап ' + activeStage.num;
+        document.getElementById('mobileHeaderSub').textContent = `${pct}% • Этап ${activeStage.num}`;
+
+        // Top Status Strip
+        const dashRing = document.getElementById('dashRing');
+        dashRing.style.strokeDashoffset = 138.2 - (138.2 * pct) / 100;
+        document.getElementById('dashRingText').textContent = pct + '%';
+        document.getElementById('dashTasksDone').textContent = `${doneCount} / ${all.length}`;
+        document.getElementById('dashActiveStage').textContent = activeStage.title;
+
+        document.getElementById('dashCountdown').textContent = computeDaysToDeadline() + ' дн.';
+        document.getElementById('currentWeekBadge').textContent = `Неделя ${computeCurrentWeek()} / 15`;
+        document.getElementById('dashFocusToday').textContent = `${today.focusMin} мин`;
+        document.getElementById('dashStreak').textContent = `Блоков: ${today.blocks} • Серия: ${streak} дн.`;
+        document.getElementById('todayDateLabel').textContent = todayKey;
+
+        // Hero Next Task
+        const next = getNextTask();
+        const heroEl = document.getElementById('heroNextCard');
+        if (next) {
+          const docLink = next.stageDocs && next.stageDocs[0]
+            ? `<a href="${next.stageDocs[0].url}" target="_blank" rel="noopener" class="doc-link">Док: ${escapeHtml(next.stageDocs[0].label)} ↗</a>`
+            : '';
+          heroEl.innerHTML = `
+            <div class="hero-label">▶ СЛЕДУЮЩИЙ ШАГ</div>
+            <h2 class="hero-task-title">${escapeHtml(next.text)}</h2>
+            <div class="hero-meta">
+              <span class="badge ${tagClass(next.tag)}">${escapeHtml(next.tag)}</span>
+              <span>${escapeHtml(next.stageTitle)}</span>
+              <span>•</span>
+              <span class="mono">${escapeHtml(next.stageDates)}</span>
+              ${docLink}
+            </div>
+            <div class="hero-actions">
+              <button class="btn btn-primary" onclick="launchFocusForTask('${next.id}')">Запустить блок фокуса</button>
+              <button class="btn btn-emerald" onclick="toggleTask('${next.id}')">Выполнено ✓</button>
+            </div>
+          `;
+        } else {
+          heroEl.innerHTML = `
+            <div class="hero-label" style="color:var(--accent-emerald)">✓ ПРОГРАММА ЗАВЕРШЕНА</div>
+            <h2 class="hero-task-title">Все 39 задач 3.5-месячного плана выполнены.</h2>
+            <p style="font-size:13.5px;color:var(--text-secondary);margin:0">Закрепляй автономность тестами пустого файла и переходи к пет-проекту под стажировку.</p>
+          `;
+        }
+
+        // Autonomy & Minimum Norm & Gaming Status
+        document.getElementById('dashAutonomyRatio').textContent = `Сам: ${today.self} • ИИ: ${today.ai}`;
+        const sw = document.getElementById('minNormSwitch');
+        sw.classList.toggle('on', !!today.minNorm);
+        sw.setAttribute('aria-checked', String(!!today.minNorm));
+
+        const gamingOpen = today.blocks >= 1 || today.minNorm;
+        const gEl = document.getElementById('gamingStatusBanner');
+        gEl.className = 'gaming-banner ' + (gamingOpen ? 'open' : 'locked');
+        gEl.innerHTML = gamingOpen
+          ? `<div style="font-size:18px;line-height:1">✓</div><div><div style="font-size:13px;font-weight:700;color:var(--accent-emerald)">Легальное окно отдыха открыто</div><div style="font-size:11.5px;color:var(--text-secondary)">Норма закрыта — можно отдохнуть 45–60 мин без чувства вины.</div></div>`
+          : `<div style="font-size:18px;line-height:1">■</div><div><div style="font-size:13px;font-weight:700;color:var(--accent-amber)">Игры закрыты (нужен 1-й блок)</div><div style="font-size:11.5px;color:var(--text-secondary)">Закрой 1 блок фокуса или несгораемую норму 40 мин.</div></div>`;
+
+        // Stage Progress Mini Grid
+        const gridEl = document.getElementById('dashStageGrid');
+        gridEl.innerHTML = CURRICULUM.map(s => {
+          const sDone = s.tasks.filter(t => state.completedTasks[t.id]).length;
+          const sPct = Math.round((sDone / s.tasks.length) * 100);
+          const isCurr = s.id === activeStage.id;
+          return `
+            <button class="stage-mini-card ${isCurr ? 'current' : ''}" onclick="jumpToStage('${s.id}')">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
+                <span class="mono" style="font-size:11px;font-weight:700;color:${isCurr ? 'var(--accent-cyan)' : 'var(--text-secondary)'}">ЭТАП ${s.num}</span>
+                <span class="mono" style="font-size:11px;color:var(--text-secondary)">${sDone}/${s.tasks.length}</span>
+              </div>
+              <div style="font-size:13px;font-weight:600;margin-bottom:4px;line-height:1.3">${escapeHtml(s.title.replace(/^Этап \d+:\s*/, ''))}</div>
+              <div style="font-size:11px;color:var(--text-muted);margin-bottom:8px">${escapeHtml(s.dates.split('•')[0].trim())}</div>
+              <div class="progress-track"><div class="progress-fill ${sPct === 100 ? 'done' : ''}" style="width:${sPct}%"></div></div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      /* ======================================================================
+         RENDER: PLAN (ПЛАН)
+         ====================================================================== */
+      function renderPlan() {
+        const activeStage = getActiveStage();
+        if (Object.keys(openStageIds).length === 0) {
+          openStageIds[activeStage.id] = true;
+        }
+
+        const q = planSearchQuery.trim().toLowerCase();
+        const container = document.getElementById('stagesContainer');
+
+        container.innerHTML = CURRICULUM.map(s => {
+          const filteredTasks = s.tasks.filter(t => {
+            if (planFilter === 'todo' && state.completedTasks[t.id]) return false;
+            if (planFilter === 'checkpoint' && t.tag !== 'Чекпоинт') return false;
+            if (planFilter === 'lab' && t.tag !== 'ВУЗ / Лаба') return false;
+            if (q && !t.text.toLowerCase().includes(q) && !t.tag.toLowerCase().includes(q)) return false;
+            return true;
+          });
+
+          if ((q || planFilter !== 'all') && filteredTasks.length === 0) return '';
+
+          const sDone = s.tasks.filter(t => state.completedTasks[t.id]).length;
+          const sPct = Math.round((sDone / s.tasks.length) * 100);
+          const isOpen = !!openStageIds[s.id] || q.length > 0 || planFilter !== 'all';
+
+          const docsHtml = s.docs.map(d => `<a class="doc-link" href="${d.url}" target="_blank" rel="noopener">${escapeHtml(d.label)} ↗</a>`).join('');
+
+          const tasksHtml = filteredTasks.map(t => {
+            const done = !!state.completedTasks[t.id];
+            return `
+              <div class="task-item ${done ? 'done' : ''}">
+                <button class="task-check" onclick="toggleTask('${t.id}')" aria-label="Отметить задачу">
+                  ${done ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+                </button>
+                <div class="task-content">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                    <span class="badge ${tagClass(t.tag)}">${escapeHtml(t.tag)}</span>
+                    <button class="btn btn-sm" style="min-height:26px;padding:2px 8px;font-size:11px" onclick="launchFocusForTask('${t.id}')">▶ Фокус</button>
+                  </div>
+                  <div class="task-text">${escapeHtml(t.text)}</div>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          const socraticQHtml = s.socratic.map(item => `<li>${escapeHtml(item)}</li>`).join('');
+          const savedNote = state.socraticNotes[s.id] || '';
+
+          return `
+            <div class="stage-card ${isOpen ? 'open' : ''}" id="stage-${s.id}">
+              <button class="stage-header" onclick="toggleStageOpen('${s.id}')">
+                <div class="stage-header-top">
+                  <div>
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px">
+                      <span class="badge ${sPct === 100 ? 'badge-emerald' : 'badge-cyan'}">${sDone} / ${s.tasks.length}</span>
+                      <span class="mono" style="font-size:11.5px;color:var(--text-secondary)">${escapeHtml(s.dates)}</span>
+                    </div>
+                    <div style="font-size:16px;font-weight:700">${escapeHtml(s.title)}</div>
+                    <div style="font-size:12.5px;color:var(--text-secondary);margin-top:3px">${escapeHtml(s.goal)}</div>
+                  </div>
+                  <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                </div>
+                <div class="progress-track"><div class="progress-fill ${sPct === 100 ? 'done' : ''}" style="width:${sPct}%"></div></div>
+              </button>
+
+              <div class="stage-body">
+                <div class="doc-links">${docsHtml}</div>
+                <div class="task-list">${tasksHtml}</div>
+
+                <div class="socratic-box" id="soc-${s.id}">
+                  <button class="socratic-toggle" onclick="document.getElementById('soc-${s.id}').classList.toggle('open')">
+                    <span>Сократовская самопроверка этапа (${s.socratic.length} вопроса)</span>
+                    <span>▾</span>
+                  </button>
+                  <div class="socratic-content">
+                    <ol class="socratic-q">${socraticQHtml}</ol>
+                    <textarea class="textarea" placeholder="Запиши свои ответы своими словами (без ИИ) — сохраняется автоматически..." oninput="saveSocraticNote('${s.id}', this.value)">${escapeHtml(savedNote)}</textarea>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('') || `<div class="card" style="text-align:center;color:var(--text-secondary)">Задачи по этому фильтру не найдены.</div>`;
+      }
+
+      document.querySelectorAll('#planFilters .pill-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#planFilters .pill-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          planFilter = btn.dataset.filter;
+          renderPlan();
+        });
+      });
+
+      document.getElementById('planSearch').addEventListener('input', e => {
+        planSearchQuery = e.target.value;
+        renderPlan();
+      });
+
+      /* ======================================================================
+         RENDER & LOGIC: FOCUS TIMER (ФОКУС)
+         ====================================================================== */
+      let timerTotalSec = 90 * 60;
+      let timerRemSec = 90 * 60;
+      let timerIsBreak = false;
+      let timerRunning = false;
+      let timerInterval = null;
+
+      function renderFocusView() {
+        const select = document.getElementById('focusTaskSelect');
+        const all = getAllTasks();
+        const next = getNextTask();
+        if (!state.selectedTaskId && next) state.selectedTaskId = next.id;
+
+        select.innerHTML = all.map(t => {
+          const doneMark = state.completedTasks[t.id] ? '✓ ' : '';
+          const sel = t.id === state.selectedTaskId ? 'selected' : '';
+          return `<option value="${t.id}" ${sel}>${doneMark}[Э${t.stageNum}] ${escapeHtml(t.text.slice(0, 78))}${t.text.length > 78 ? '…' : ''}</option>`;
+        }).join('');
+
+        updateTimerUI();
+        renderBugJournal();
+      }
+
+      document.getElementById('focusTaskSelect').addEventListener('change', e => {
+        state.selectedTaskId = e.target.value;
+        saveState();
+      });
+
+      document.querySelectorAll('#timerPresets .preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (timerRunning) {
+            showToast('Сначала поставь таймер на паузу');
+            return;
+          }
+          document.querySelectorAll('#timerPresets .preset-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const mins = parseInt(btn.dataset.min, 10);
+          timerIsBreak = btn.dataset.break === '1';
+          timerTotalSec = mins * 60;
+          timerRemSec = timerTotalSec;
+          document.getElementById('breakBanner').style.display = timerIsBreak ? 'block' : 'none';
+          updateTimerUI();
+        });
+      });
+
+      function updateTimerUI() {
+        const m = Math.floor(timerRemSec / 60);
+        const s = timerRemSec % 60;
+        document.getElementById('timerDigits').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        const circle = document.getElementById('timerProgressCircle');
+        const ratio = timerTotalSec > 0 ? timerRemSec / timerTotalSec : 0;
+        circle.style.strokeDashoffset = 666 * (1 - ratio);
+        circle.style.stroke = timerIsBreak ? '#10B981' : '#00ADD8';
+
+        document.getElementById('timerStartBtn').textContent = timerRunning ? 'Пауза' : 'Старт';
+        document.getElementById('timerModeLabel').textContent = timerRunning
+          ? (timerIsBreak ? 'ПЕРЕРЫВ БЕЗ ЭКРАНА' : 'ГЛУБОКИЙ ФОКУС')
+          : (timerRemSec === timerTotalSec ? 'ГОТОВ К СТАРТУ' : 'ПАУЗА');
+      }
+
+      function playChime() {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(528, ctx.currentTime);
+          gain.gain.setValueAtTime(0.15, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.1);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 1.1);
+        } catch (e) {}
+      }
+
+      window.toggleTimer = function () {
+        if (timerRunning) {
+          clearInterval(timerInterval);
+          timerRunning = false;
+        } else {
+          timerRunning = true;
+          timerInterval = setInterval(() => {
+            timerRemSec--;
+            if (timerRemSec <= 0) {
+              clearInterval(timerInterval);
+              timerRunning = false;
+              timerRemSec = 0;
+              updateTimerUI();
+              onTimerComplete(Math.round(timerTotalSec / 60));
+            } else {
+              updateTimerUI();
+            }
+          }, 1000);
+        }
+        updateTimerUI();
+      };
+
+      window.resetTimer = function () {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        timerRemSec = timerTotalSec;
+        updateTimerUI();
+      };
+
+      window.completeTimerEarly = function () {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        const elapsedMin = Math.max(1, Math.round((timerTotalSec - timerRemSec) / 60));
+        timerRemSec = timerTotalSec;
+        updateTimerUI();
+        if (timerIsBreak) {
+          showToast('Перерыв завершён');
+          return;
+        }
+        onTimerComplete(elapsedMin);
+      };
+
+      function onTimerComplete(loggedMin) {
+        playChime();
+        if (timerIsBreak) {
+          showToast('Перерыв окончен — можно возвращаться к коду');
+          return;
+        }
+        const todayKey = getTodayKey();
+        const day = ensureDay(todayKey);
+        day.focusMin += loggedMin;
+        day.blocks += 1;
+        if (loggedMin >= 40) day.minNorm = true;
+
+        const task = getAllTasks().find(t => t.id === state.selectedTaskId);
+        const now = new Date();
+        const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        state.focusSessions.unshift({
+          date: todayKey,
+          time: timeStr,
+          min: loggedMin,
+          taskTitle: task ? task.text : 'Свободная практика Go'
+        });
+        if (state.focusSessions.length > 40) state.focusSessions.pop();
+        saveState();
+        renderAll();
+
+        document.getElementById('sessionDoneText').textContent = `Записано ${loggedMin} мин глубокого фокуса. Дневной счётчик обновлён.`;
+        document.getElementById('sessionDoneModal').classList.add('open');
+      }
+
+      window.finishSessionAction = function (action) {
+        closeModal('sessionDoneModal');
+        if (action === 'self') {
+          logAutonomy('self');
+          // Switch preset to 15m break
+          const breakBtn = document.querySelector('#timerPresets .preset-btn[data-break="1"]');
+          if (breakBtn) breakBtn.click();
+        } else if (action === 'done' && state.selectedTaskId) {
+          if (!state.completedTasks[state.selectedTaskId]) {
+            toggleTask(state.selectedTaskId);
+          }
+        }
+      };
+
+      function renderBugJournal() {
+        const list = document.getElementById('bugJournalList');
+        document.getElementById('bugCountLabel').textContent = `${state.bugJournal.length} записей`;
+        if (state.bugJournal.length === 0) {
+          list.innerHTML = `<div style="font-size:12.5px;color:var(--text-muted);padding:12px 0">Пока пусто. Записи из «Стоп-кадра» появятся здесь.</div>`;
+          return;
+        }
+        list.innerHTML = state.bugJournal.slice(0, 8).map(b => `
+          <div class="bug-entry">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span class="mono" style="font-size:11px;color:var(--accent-cyan)">${escapeHtml(b.date)}</span>
+              <button class="btn btn-sm" style="min-height:24px;padding:1px 7px;font-size:11px" onclick="deleteBugEntry('${b.id}')">✕</button>
+            </div>
+            <div class="bug-entry-row"><strong>Ожидаю:</strong> ${escapeHtml(b.expected)}</div>
+            <div class="bug-entry-row"><strong>Получаю:</strong> ${escapeHtml(b.actual)}</div>
+            <div class="bug-entry-row"><strong>Проверил:</strong> ${escapeHtml(b.checked)}</div>
+          </div>
+        `).join('');
+      }
+
+      /* ======================================================================
+         STUCK MODAL (60s STILLNESS + EXTERNALIZATION)
+         ====================================================================== */
+      let stillSec = 60;
+      let stillInt = null;
+
+      window.openStuckModal = function () {
+        stillSec = 60;
+        clearInterval(stillInt);
+        stillInt = null;
+        document.getElementById('stillnessDigits').textContent = '01:00';
+        document.getElementById('stillnessBtn').textContent = 'Запустить 60 сек';
+        document.getElementById('stuckModal').classList.add('open');
+      };
+
+      window.closeStuckModal = function () {
+        clearInterval(stillInt);
+        stillInt = null;
+        closeModal('stuckModal');
+      };
+
+      window.toggleStillness = function () {
+        if (stillInt) {
+          clearInterval(stillInt);
+          stillInt = null;
+          document.getElementById('stillnessBtn').textContent = 'Продолжить';
+          return;
+        }
+        if (stillSec <= 0) stillSec = 60;
+        document.getElementById('stillnessBtn').textContent = 'Пауза';
+        stillInt = setInterval(() => {
+          stillSec--;
+          const m = Math.floor(stillSec / 60);
+          const s = stillSec % 60;
+          document.getElementById('stillnessDigits').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+          if (stillSec <= 0) {
+            clearInterval(stillInt);
+            stillInt = null;
+            playChime();
+            document.getElementById('stillnessBtn').textContent = 'Готово ✓';
+          }
+        }, 1000);
+      };
+
+      window.saveBugEntry = function () {
+        const expected = document.getElementById('bugExpected').value.trim();
+        const actual = document.getElementById('bugActual').value.trim();
+        const checked = document.getElementById('bugChecked').value.trim();
+        if (!expected && !actual) {
+          showToast('Заполни хотя бы «Ожидаю» и «Получаю»');
+          return;
+        }
+        state.bugJournal.unshift({
+          id: 'b_' + Date.now(),
+          date: getTodayKey(),
+          expected: expected || '—',
+          actual: actual || '—',
+          checked: checked || '—'
+        });
+        document.getElementById('bugExpected').value = '';
+        document.getElementById('bugActual').value = '';
+        document.getElementById('bugChecked').value = '';
+        saveState();
+        renderBugJournal();
+        showToast('Сохранено в журнал тупиков');
+      };
+
+      window.deleteBugEntry = function (id) {
+        state.bugJournal = state.bugJournal.filter(b => b.id !== id);
+        saveState();
+        renderBugJournal();
+      };
+
+      /* ======================================================================
+         RENDER: PROTOCOL (ПРОТОКОЛ)
+         ====================================================================== */
+      function renderProtocol() {
+        const today = ensureDay(getTodayKey());
+        const checks = today.gamingChecks || {};
+        document.getElementById('gamingRulesList').innerHTML = GAMING_RULES.map(r => `
+          <label class="card-elevated" style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;padding:11px 12px">
+            <input type="checkbox" ${checks[r.id] ? 'checked' : ''} onchange="toggleGamingRule('${r.id}', this.checked)" style="width:18px;height:18px;margin-top:2px;accent-color:var(--accent-emerald);flex-shrink:0" />
+            <span style="font-size:13px;color:${checks[r.id] ? 'var(--text-secondary)' : 'var(--text-primary)'}">${escapeHtml(r.text)}</span>
+          </label>
+        `).join('');
+      }
+
+      window.toggleGamingRule = function (id, val) {
+        const today = ensureDay(getTodayKey());
+        if (!today.gamingChecks) today.gamingChecks = {};
+        today.gamingChecks[id] = val;
+        saveState();
+        renderProtocol();
+      };
+
+      window.copySocraticPrompt = function () {
+        const tpl = [
+          'Аудит моей модели Go (НЕ пиши готовый код и решение):',
+          '1. Что именно я строю: [1–2 предложения]',
+          '2. Точный текст ошибки или расхождение «ожидание / реальность»: [вставить]',
+          '3. Мои 2–3 гипотезы и что я уже проверил в dlv / go doc: [список]',
+          '4. Вопрос: где пробел в моём понимании механизма Go и какой раздел спецификации или пакета stdlib мне изучить?'
+        ].join('\n');
+        copyText(tpl, 'Шаблон сократовского промпта скопирован');
+      };
+
+      window.toggleCachyBox = function () {
+        const box = document.getElementById('cachyBoxBody');
+        const lbl = document.getElementById('cachyToggleLabel');
+        const open = box.style.display === 'block';
+        box.style.display = open ? 'none' : 'block';
+        lbl.textContent = open ? 'Развернуть' : 'Свернуть';
+      };
+
+      /* ======================================================================
+         RENDER: METRICS (МЕТРИКИ)
+         ====================================================================== */
+      function renderMetrics() {
+        let totalSelf = 0;
+        let totalAi = 0;
+        let totalMin = 0;
+        let totalBlocks = 0;
+
+        Object.values(state.daily).forEach(d => {
+          totalSelf += d.self || 0;
+          totalAi += d.ai || 0;
+          totalMin += d.focusMin || 0;
+          totalBlocks += d.blocks || 0;
+        });
+
+        const totalRes = totalSelf + totalAi;
+        const pct = totalRes > 0 ? Math.round((totalSelf / totalRes) * 100) : null;
+        document.getElementById('metricsAutonomyPct').textContent = pct !== null ? `${pct}%` : '—%';
+        document.getElementById('metricsAutonomyTotals').textContent = `Всего: ${totalSelf} сам / ${totalAi} ИИ`;
+        document.getElementById('metricsTotalHours').textContent = (totalMin / 60).toFixed(1) + ' ч';
+        document.getElementById('metricsTotalBlocks').textContent = String(totalBlocks);
+        document.getElementById('metricsStreakVal').textContent = computeStreak() + ' дн.';
+
+        // 7-day SVG Stacked Bar Chart
+        const days = [];
+        const d = new Date();
+        for (let i = 6; i >= 0; i--) {
+          const dt = new Date(d);
+          dt.setDate(d.getDate() - i);
+          const key = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+          const rec = state.daily[key] || { self: 0, ai: 0 };
+          days.push({ label: `${String(dt.getDate()).padStart(2, '0')}.${String(dt.getMonth() + 1).padStart(2, '0')}`, self: rec.self || 0, ai: rec.ai || 0 });
+        }
+        const maxVal = Math.max(4, ...days.map(x => x.self + x.ai));
+        const barsSvg = days.map((day, idx) => {
+          const x = 14 + idx * 44;
+          const hSelf = Math.round((day.self / maxVal) * 86);
+          const hAi = Math.round((day.ai / maxVal) * 86);
+          const ySelf = 104 - hSelf;
+          const yAi = ySelf - hAi;
+          return `
+            <rect x="${x}" y="18" width="24" height="86" rx="4" fill="#1A212D"/>
+            ${hSelf > 0 ? `<rect x="${x}" y="${ySelf}" width="24" height="${hSelf}" rx="3" fill="#10B981"/>` : ''}
+            ${hAi > 0 ? `<rect x="${x}" y="${yAi}" width="24" height="${hAi}" rx="3" fill="#EF4444"/>` : ''}
+            <text x="${x + 12}" y="124" text-anchor="middle" fill="#94A3B8" font-family="monospace" font-size="10">${day.label}</text>
+          `;
+        }).join('');
+
+        document.getElementById('autonomyChartWrap').innerHTML = `
+          <svg viewBox="0 0 324 134" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
+            ${barsSvg}
+          </svg>
+        `;
+
+        // Weekly Audits 1-15
+        let auditsChecked = 0;
+        const auditsHtml = Array.from({ length: 15 }, (_, i) => {
+          const w = i + 1;
+          const key = 'w' + w;
+          const rec = state.weeklyAudits[key] || { blank: false, trace: false, diff: false };
+          if (rec.blank) auditsChecked++;
+          if (rec.trace) auditsChecked++;
+          if (rec.diff) auditsChecked++;
+          const allDone = rec.blank && rec.trace && rec.diff;
+          return `
+            <div class="week-audit-card ${allDone ? 'all-done' : ''}">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span class="mono" style="font-size:12px;font-weight:700">Неделя ${w}</span>
+                ${allDone ? '<span class="badge badge-emerald">Пройдена</span>' : ''}
+              </div>
+              <label class="audit-check-row"><input type="checkbox" ${rec.blank ? 'checked' : ''} onchange="toggleAudit('${key}','blank',this.checked)"/> Тест пустого файла (40м)</label>
+              <label class="audit-check-row"><input type="checkbox" ${rec.trace ? 'checked' : ''} onchange="toggleAudit('${key}','trace',this.checked)"/> Холодная трассировка</label>
+              <label class="audit-check-row"><input type="checkbox" ${rec.diff ? 'checked' : ''} onchange="toggleAudit('${key}','diff',this.checked)"/> Саморевью git diff</label>
+            </div>
+          `;
+        }).join('');
+        document.getElementById('weeklyAuditsGrid').innerHTML = auditsHtml;
+        document.getElementById('auditsSummaryLabel').textContent = `${auditsChecked} / 45`;
+
+        // Recent Focus History
+        const histEl = document.getElementById('focusHistoryList');
+        if (state.focusSessions.length === 0) {
+          histEl.innerHTML = `<div style="font-size:13px;color:var(--text-muted)">Завершённых блоков пока нет. Запусти первый блок во вкладке «Фокус».</div>`;
+        } else {
+          histEl.innerHTML = state.focusSessions.slice(0, 10).map(s => `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px">
+              <div style="min-width:0">
+                <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500">${escapeHtml(s.taskTitle)}</div>
+                <div class="mono" style="font-size:11px;color:var(--text-muted)">${escapeHtml(s.date)} • ${escapeHtml(s.time)}</div>
+              </div>
+              <span class="badge badge-cyan">${s.min} мин</span>
+            </div>
+          `).join('');
+        }
+      }
+
+      /* ======================================================================
+         USER ACTIONS
+         ====================================================================== */
+      window.toggleTask = function (taskId) {
+        if (state.completedTasks[taskId]) {
+          delete state.completedTasks[taskId];
+        } else {
+          state.completedTasks[taskId] = true;
+          showToast('Задача выполнена ✓');
+        }
+        saveState();
+        renderAll();
+      };
+
+      window.launchFocusForTask = function (taskId) {
+        state.selectedTaskId = taskId;
+        saveState();
+        switchTab('focus');
+      };
+
+      window.jumpToStage = function (stageId) {
+        openStageIds[stageId] = true;
+        switchTab('plan');
+        setTimeout(() => {
+          const el = document.getElementById('stage-' + stageId);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 60);
+      };
+
+      window.toggleStageOpen = function (stageId) {
+        openStageIds[stageId] = !openStageIds[stageId];
+        renderPlan();
+      };
+
+      window.saveSocraticNote = function (stageId, val) {
+        state.socraticNotes[stageId] = val;
+        saveState();
+      };
+
+      window.logAutonomy = function (type) {
+        const key = getTodayKey();
+        const day = ensureDay(key);
+        if (type === 'self') day.self = (day.self || 0) + 1;
+        else day.ai = (day.ai || 0) + 1;
+        state.autonomyLog.push({ date: key, type });
+        if (state.autonomyLog.length > 200) state.autonomyLog.shift();
+        saveState();
+        renderAll();
+        showToast(type === 'self' ? '+1 Самостоятельное решение' : '+1 Обращение к ИИ');
+      };
+
+      window.undoLastAutonomy = function () {
+        const last = state.autonomyLog.pop();
+        if (!last) {
+          showToast('Нечего отменять');
+          return;
+        }
+        const day = ensureDay(last.date);
+        if (last.type === 'self' && day.self > 0) day.self--;
+        if (last.type === 'ai' && day.ai > 0) day.ai--;
+        saveState();
+        renderAll();
+        showToast('Последняя отметка отменена');
+      };
+
+      window.toggleMinNorm = function () {
+        const day = ensureDay(getTodayKey());
+        day.minNorm = !day.minNorm;
+        saveState();
+        renderAll();
+        showToast(day.minNorm ? 'Несгораемая норма 40 мин засчитана' : 'Норма снята');
+      };
+
+      window.toggleAudit = function (weekKey, field, val) {
+        if (!state.weeklyAudits[weekKey]) state.weeklyAudits[weekKey] = { blank: false, trace: false, diff: false };
+        state.weeklyAudits[weekKey][field] = val;
+        saveState();
+        renderMetrics();
+      };
+
+      /* ======================================================================
+         SYNC, BACKUP & RESET MODALS
+         ====================================================================== */
+      window.openSyncModal = function () {
+        document.getElementById('syncCodeInput').value = '';
+        document.getElementById('syncModal').classList.add('open');
+      };
+
+      window.closeModal = function (id) {
+        document.getElementById(id).classList.remove('open');
+      };
+
+      window.copySyncCode = function () {
+        try {
+          const json = JSON.stringify(state);
+          const b64 = btoa(unescape(encodeURIComponent(json)));
+          copyText(b64, 'Код синхронизации скопирован');
+        } catch (e) {
+          showToast('Ошибка кодирования состояния');
+        }
+      };
+
+      window.applySyncCode = function () {
+        const raw = document.getElementById('syncCodeInput').value.trim();
+        if (!raw) {
+          showToast('Вставь код синхронизации');
+          return;
+        }
+        try {
+          const json = decodeURIComponent(escape(atob(raw)));
+          const parsed = JSON.parse(json);
+          if (!parsed || typeof parsed !== 'object') throw new Error('bad');
+          state = Object.assign(defaultState(), parsed);
+          saveState();
+          renderAll();
+          closeModal('syncModal');
+          showToast('Прогресс синхронизирован ✓');
+        } catch (e) {
+          showToast('Неверный код синхронизации');
+        }
+      };
+
+      window.exportJsonFile = function () {
+        try {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `go-monk-os-backup-${getTodayKey()}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('Бэкап .json скачан');
+        } catch (e) {
+          showToast('Ошибка экспорта');
+        }
+      };
+
+      window.importJsonFile = function (event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            state = Object.assign(defaultState(), parsed);
+            saveState();
+            renderAll();
+            closeModal('syncModal');
+            showToast('Бэкап загружен ✓');
+          } catch (e) {
+            showToast('Ошибка чтения JSON-файла');
+          }
+        };
+        reader.readAsText(file);
+        event.target.value = '';
+      };
+
+      window.openResetConfirm = function () {
+        closeModal('syncModal');
+        document.getElementById('resetConfirmModal').classList.add('open');
+      };
+
+      window.confirmResetAll = function () {
+        state = defaultState();
+        saveState();
+        closeModal('resetConfirmModal');
+        renderAll();
+        showToast('Прогресс полностью сброшен');
+      };
+
+      // Close modal when clicking backdrop
+      document.querySelectorAll('.modal-backdrop').forEach(bd => {
+        bd.addEventListener('click', e => {
+          if (e.target === bd) {
+            if (bd.id === 'stuckModal') closeStuckModal();
+            else bd.classList.remove('open');
+          }
+        });
+      });
+
+      /* ======================================================================
+         MASTER RENDER & INIT
+         ====================================================================== */
+      function renderAll() {
+        renderOverview();
+        renderPlan();
+        renderFocusView();
+        renderProtocol();
+        renderMetrics();
+      }
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
